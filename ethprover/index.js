@@ -340,7 +340,8 @@ function logFromWeb3(result) {
     const lastBlock = await web3.eth.getBlock('latest');
     console.log('lastBlock:', lastBlock.blockNumber);
 
-    const emitter = new web3.eth.Contract(require('./build/contracts/Emitter.json').abi, process.env.ETH_CONTRACT_ADDRESS);
+    const emitter = new web3.eth.Contract(require('./build/contracts/Emitter.json').abi,
+        process.env.EMITTER_CONTRACT_ADDRESS);
     const events = await emitter.getPastEvents('allEvents');
     console.log('events', events);
 
@@ -394,9 +395,9 @@ function logFromWeb3(result) {
         }
     });
 
-    const account = new nearlib.Account(near.connection, process.env.NEAR_CALLER_ACCOUNT_ID);
+    const account = new nearlib.Account(near.connection, process.env.MASTER_ACC_ID);
 
-    const ethProverContract = new EthProverContract(account, process.env.NEAR_ETHPROVER_ACCOUNT_ID);
+    const ethProverContract = new EthProverContract(account, process.env.PROVER_ACC_ID);
     await ethProverContract.accessKeyInit();
 
     // Will try to initialize
@@ -411,8 +412,10 @@ function logFromWeb3(result) {
         console.log('Probably already initialized', e);
     }
 
-    const blockNumber = process.env.NEAR_BLOCK_NUMBER;
-    const expectedBlockHash = process.env.NEAR_EXPECTED_BLOCK_HASH;
+    // TODO: The follow two arguments are currently constants.
+    // Instead we should be retrieving them in the loop and feeding to the prover.
+    const blockNumber = 9591235;
+    const expectedBlockHash = '0x4825597982da98143abc4720083439ebd2e698637a2edd7565a2e198b18f17cd';
     console.log(`Going to call the prover for block #${blockNumber} to be equal ${expectedBlockHash}`);
     try {
         const result = await ethProverContract.assert_ethbridge_hash({
