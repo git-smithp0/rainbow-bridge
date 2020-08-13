@@ -1,6 +1,5 @@
 #!/bin/bash
 # This test launch all commands and tranfer tokens
-# If run locally, you need a manually `node index.js clean`, `npm i -g ganache-cli`
 
 set -exuo pipefail
 
@@ -9,6 +8,7 @@ ROOT_DIR=$CI_DIR/..
 
 cd $ROOT_DIR/environment
 yarn
+node index.js clean
 if [ -n "${LOCAL_CORE_SRC+x}" ]; then
   node index.js prepare --core-src "$LOCAL_CORE_SRC"
 else
@@ -28,7 +28,7 @@ done
 node index.js init-near-contracts
 node index.js init-eth-ed25519
 # Use short lockup time for tests
-node index.js init-eth-client --eth-client-lock-eth-amount 1e18 --eth-client-lock-duration 10
+node index.js init-eth-client --eth-client-lock-eth-amount 1e18 --eth-client-lock-duration 30
 node index.js init-eth-prover
 node index.js init-eth-erc20
 node index.js init-eth-locker
