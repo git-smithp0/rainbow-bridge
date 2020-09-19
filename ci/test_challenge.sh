@@ -34,7 +34,7 @@ node index.js init-eth-client --eth-client-lock-eth-amount 1e18 --eth-client-loc
 node index.js init-eth-prover
 node index.js init-eth-erc20
 node index.js init-eth-locker
-node index.js init-near-fun-token
+node index.js init-near-token-factory
 
 sleep 5
 yarn run pm2 list

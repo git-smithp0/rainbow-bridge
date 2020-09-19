@@ -1,13 +1,11 @@
-//const nearlib = require('near-api-js')
 const { nearlib } = require('rainbow-bridge-lib')
 const {
-  InitNearContracts,
-  InitNearFunToken,
   InitEthEd25519,
   InitEthErc20,
   InitEthLocker,
   InitEthClient,
   InitEthProver,
+  InitNearContracts,
 } = require('rainbow-bridge-lib/init')
 const { RainbowConfig } = require('rainbow-bridge-lib/config')
 const {
@@ -30,12 +28,12 @@ const LIBS_TC_SRC_DIR = path.join(
 
 async function init() {
   RainbowConfig.declareOption(
-    'near-fun-token-contract-path',
+    'near-token-factory-contract-path',
     'The path to the Wasm file containing the fungible contract. Note, this version of fungible contract should support minting.',
     path.join(LIBS_TC_SRC_DIR, 'res/bridge_token_factory.wasm')
   )
   RainbowConfig.declareOption(
-    'near-fun-token-init-balance',
+    'near-token-factory-init-balance',
     'The initial balance of fungible token contract in femtoNEAR.',
     '1000000000000000000000000000'
   )
@@ -86,7 +84,11 @@ async function init() {
     path.join(LIBS_SOL_SRC_DIR, 'nearprover/dist/NearProver.full.bin')
   )
   await InitEthProver.execute()
-  RainbowConfig.declareOption('near-fun-token-account', '', 'nearfuntoken')
+  RainbowConfig.declareOption(
+    'near-token-factory-account',
+    '',
+    'neartokenfactory'
+  )
   RainbowConfig.declareOption(
     'eth-locker-abi-path',
     'Path to the .abi file defining Ethereum locker contract. This contract works in pair with mintable fungible token on NEAR blockchain.',
@@ -103,6 +105,7 @@ async function init() {
     'The account of the Near Prover contract that can be used to accept ETH headers.',
     'rainbow_bridge_eth_on_near_prover'
   )
+  await InitNearContracts.execute()
   RainbowConfig.saveConfig()
 }
 
@@ -110,19 +113,23 @@ async function testInitTokenFactory() {
   await init()
   const masterAccount = RainbowConfig.getParam('near-master-account')
   const masterSk = RainbowConfig.getParam('near-master-sk')
-  const tokenAccount = RainbowConfig.getParam('near-fun-token-account')
-  let tokenSk = RainbowConfig.maybeGetParam('near-fun-token-sk')
+  const tokenFactoryAccount = RainbowConfig.getParam(
+    'near-token-factory-account'
+  )
+  let tokenSk = RainbowConfig.maybeGetParam('near-token-factory-sk')
   if (!tokenSk) {
     console.log(
       'Secret key for fungible token is not specified. Reusing master secret key.'
     )
     tokenSk = masterSk
-    RainbowConfig.setParam('near-fun-token-sk', tokenSk)
+    RainbowConfig.setParam('near-token-factory-sk', tokenSk)
   }
   const tokenContractPath = RainbowConfig.getParam(
-    'near-fun-token-contract-path'
+    'near-token-factory-contract-path'
   )
-  const tokenInitBalance = RainbowConfig.getParam('near-fun-token-init-balance')
+  const tokenInitBalance = RainbowConfig.getParam(
+    'near-token-factory-init-balance'
+  )
   const proverAccount = RainbowConfig.getParam('near-prover-account')
 
   const nearNodeUrl = RainbowConfig.getParam('near-node-url')
@@ -138,7 +145,7 @@ async function testInitTokenFactory() {
   )
   await keyStore.setKey(
     nearNetworkId,
-    tokenAccount,
+    tokenFactoryAccount,
     nearlib.KeyPair.fromString(tokenSk)
   )
   const near = await nearlib.connect({
@@ -153,14 +160,14 @@ async function testInitTokenFactory() {
   await maybeCreateAccount(
     near,
     masterAccount,
-    tokenAccount,
+    tokenFactoryAccount,
     tokenPk,
     tokenInitBalance,
     tokenContractPath
   )
   const tokenFactoryContract = new nearlib.Contract(
-    new nearlib.Account(near.connection, tokenAccount),
-    tokenAccount,
+    new nearlib.Account(near.connection, tokenFactoryAccount),
+    tokenFactoryAccount,
     {
       changeMethods: ['new', 'deploy_bridge_token'],
       viewMethods: ['get_bridge_token_account_id'],
@@ -182,43 +189,8 @@ async function testInitTokenFactory() {
     console.log(`Failed to initialize the token factory ${err}`)
     process.exit(1)
   }
-  const erc20Address = RainbowConfig.getParam('eth-erc20-address')
-  console.log(erc20Address)
-  try {
-    // Try initializing the contract.
-    await tokenFactoryContract.deploy_bridge_token(
-      {
-        address: erc20Address.startsWith('0x')
-          ? erc20Address.substr(2)
-          : erc20Address,
-      },
-      new BN('300000000000000'),
-      new BN('150000000000000000000000000')
-    )
-  } catch (err) {
-    console.log(`Failed to initialize the token contract ${err}`)
-    process.exit(1)
-  }
-  console.log('Fungible token deployed')
-  RainbowConfig.setParam(
-    'near-erc20-account',
-    (erc20Address.startsWith('0x') ? erc20Address.substr(2) : erc20Address) +
-      '.' +
-      tokenAccount
-  )
   RainbowConfig.saveConfig()
-  const erc20Account = RainbowConfig.getParam('near-erc20-account')
-  const erc20Contract = new nearlib.Contract(
-    new nearlib.Account(near.connection, erc20Account),
-    erc20Account,
-    {
-      changeMethods: [],
-      viewMethods: ['get_balance'],
-    }
-  )
-  const balance = await erc20Contract.get_balance({
-    owner_id: erc20Account,
-  })
+  console.log('EPIC')
 }
 
 testInitTokenFactory()
