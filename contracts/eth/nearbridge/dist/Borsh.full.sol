@@ -1,216 +1,100 @@
-// File: @openzeppelin/contracts/math/SafeMath.sol
+// File: contracts/Utils.sol
 
+pragma solidity ^0.6;
 
-pragma solidity >=0.6.0 <0.8.0;
-
-/**
- * @dev Wrappers over Solidity's arithmetic operations with added overflow
- * checks.
- *
- * Arithmetic operations in Solidity wrap on overflow. This can easily result
- * in bugs, because programmers usually assume that an overflow raises an
- * error, which is the standard behavior in high level programming languages.
- * `SafeMath` restores this intuition by reverting the transaction when an
- * operation overflows.
- *
- * Using this library instead of the unchecked operations eliminates an entire
- * class of bugs, so it's recommended to use it always.
- */
-library SafeMath {
-    /**
-     * @dev Returns the addition of two unsigned integers, with an overflow flag.
-     *
-     * _Available since v3.4._
-     */
-    function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-        uint256 c = a + b;
-        if (c < a) return (false, 0);
-        return (true, c);
+library Utils {
+    function swapBytes2(uint16 v) internal pure returns (uint16) {
+        return (v << 8) | (v >> 8);
     }
 
-    /**
-     * @dev Returns the substraction of two unsigned integers, with an overflow flag.
-     *
-     * _Available since v3.4._
-     */
-    function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-        if (b > a) return (false, 0);
-        return (true, a - b);
+    function swapBytes4(uint32 v) internal pure returns (uint32) {
+        v = ((v & 0x00ff00ff) << 8) | ((v & 0xff00ff00) >> 8);
+        return (v << 16) | (v >> 16);
     }
 
-    /**
-     * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
-     *
-     * _Available since v3.4._
-     */
-    function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-        // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-        // benefit is lost if 'b' is also tested.
-        // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
-        if (a == 0) return (true, 0);
-        uint256 c = a * b;
-        if (c / a != b) return (false, 0);
-        return (true, c);
+    function swapBytes8(uint64 v) internal pure returns (uint64) {
+        v = ((v & 0x00ff00ff00ff00ff) << 8) | ((v & 0xff00ff00ff00ff00) >> 8);
+        v = ((v & 0x0000ffff0000ffff) << 16) | ((v & 0xffff0000ffff0000) >> 16);
+        return (v << 32) | (v >> 32);
     }
 
-    /**
-     * @dev Returns the division of two unsigned integers, with a division by zero flag.
-     *
-     * _Available since v3.4._
-     */
-    function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-        if (b == 0) return (false, 0);
-        return (true, a / b);
+    function swapBytes16(uint128 v) internal pure returns (uint128) {
+        v = ((v & 0x00ff00ff00ff00ff00ff00ff00ff00ff) << 8) | ((v & 0xff00ff00ff00ff00ff00ff00ff00ff00) >> 8);
+        v = ((v & 0x0000ffff0000ffff0000ffff0000ffff) << 16) | ((v & 0xffff0000ffff0000ffff0000ffff0000) >> 16);
+        v = ((v & 0x00000000ffffffff00000000ffffffff) << 32) | ((v & 0xffffffff00000000ffffffff00000000) >> 32);
+        return (v << 64) | (v >> 64);
     }
 
-    /**
-     * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
-     *
-     * _Available since v3.4._
-     */
-    function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-        if (b == 0) return (false, 0);
-        return (true, a % b);
+    function swapBytes32(uint256 v) internal pure returns (uint256) {
+        v =
+            ((v & 0x00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff) << 8) |
+            ((v & 0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00) >> 8);
+        v =
+            ((v & 0x0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff) << 16) |
+            ((v & 0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000) >> 16);
+        v =
+            ((v & 0x00000000ffffffff00000000ffffffff00000000ffffffff00000000ffffffff) << 32) |
+            ((v & 0xffffffff00000000ffffffff00000000ffffffff00000000ffffffff00000000) >> 32);
+        v =
+            ((v & 0x0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff) << 64) |
+            ((v & 0xffffffffffffffff0000000000000000ffffffffffffffff0000000000000000) >> 64);
+        return (v << 128) | (v >> 128);
     }
 
-    /**
-     * @dev Returns the addition of two unsigned integers, reverting on
-     * overflow.
-     *
-     * Counterpart to Solidity's `+` operator.
-     *
-     * Requirements:
-     *
-     * - Addition cannot overflow.
-     */
-    function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
-        require(c >= a, "SafeMath: addition overflow");
-        return c;
+    function readMemory(uint ptr) internal pure returns (uint res) {
+        assembly {
+            res := mload(ptr)
+        }
     }
 
-    /**
-     * @dev Returns the subtraction of two unsigned integers, reverting on
-     * overflow (when the result is negative).
-     *
-     * Counterpart to Solidity's `-` operator.
-     *
-     * Requirements:
-     *
-     * - Subtraction cannot overflow.
-     */
-    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(b <= a, "SafeMath: subtraction overflow");
-        return a - b;
+    function writeMemory(uint ptr, uint value) internal pure {
+        assembly {
+            mstore(ptr, value)
+        }
     }
 
-    /**
-     * @dev Returns the multiplication of two unsigned integers, reverting on
-     * overflow.
-     *
-     * Counterpart to Solidity's `*` operator.
-     *
-     * Requirements:
-     *
-     * - Multiplication cannot overflow.
-     */
-    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-        if (a == 0) return 0;
-        uint256 c = a * b;
-        require(c / a == b, "SafeMath: multiplication overflow");
-        return c;
+    function memoryToBytes(uint ptr, uint length) internal pure returns (bytes memory res) {
+        if (length != 0) {
+            assembly {
+                // 0x40 is the address of free memory pointer.
+                res := mload(0x40)
+                let end := add(
+                    res,
+                    and(add(length, 63), 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0)
+                )
+                // end = res + 32 + 32 * ceil(length / 32).
+                mstore(0x40, end)
+                mstore(res, length)
+                let destPtr := add(res, 32)
+                // prettier-ignore
+                for { } 1 { } {
+                    mstore(destPtr, mload(ptr))
+                    destPtr := add(destPtr, 32)
+                    if eq(destPtr, end) {
+                        break
+                    }
+                    ptr := add(ptr, 32)
+                }
+            }
+        }
     }
 
-    /**
-     * @dev Returns the integer division of two unsigned integers, reverting on
-     * division by zero. The result is rounded towards zero.
-     *
-     * Counterpart to Solidity's `/` operator. Note: this function uses a
-     * `revert` opcode (which leaves remaining gas untouched) while Solidity
-     * uses an invalid opcode to revert (consuming all remaining gas).
-     *
-     * Requirements:
-     *
-     * - The divisor cannot be zero.
-     */
-    function div(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(b > 0, "SafeMath: division by zero");
-        return a / b;
+    function keccak256Raw(uint ptr, uint length) internal pure returns (bytes32 res) {
+        assembly {
+            res := keccak256(ptr, length)
+        }
     }
 
-    /**
-     * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-     * reverting when dividing by zero.
-     *
-     * Counterpart to Solidity's `%` operator. This function uses a `revert`
-     * opcode (which leaves remaining gas untouched) while Solidity uses an
-     * invalid opcode to revert (consuming all remaining gas).
-     *
-     * Requirements:
-     *
-     * - The divisor cannot be zero.
-     */
-    function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(b > 0, "SafeMath: modulo by zero");
-        return a % b;
-    }
-
-    /**
-     * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
-     * overflow (when the result is negative).
-     *
-     * CAUTION: This function is deprecated because it requires allocating memory for the error
-     * message unnecessarily. For custom revert reasons use {trySub}.
-     *
-     * Counterpart to Solidity's `-` operator.
-     *
-     * Requirements:
-     *
-     * - Subtraction cannot overflow.
-     */
-    function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b <= a, errorMessage);
-        return a - b;
-    }
-
-    /**
-     * @dev Returns the integer division of two unsigned integers, reverting with custom message on
-     * division by zero. The result is rounded towards zero.
-     *
-     * CAUTION: This function is deprecated because it requires allocating memory for the error
-     * message unnecessarily. For custom revert reasons use {tryDiv}.
-     *
-     * Counterpart to Solidity's `/` operator. Note: this function uses a
-     * `revert` opcode (which leaves remaining gas untouched) while Solidity
-     * uses an invalid opcode to revert (consuming all remaining gas).
-     *
-     * Requirements:
-     *
-     * - The divisor cannot be zero.
-     */
-    function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b > 0, errorMessage);
-        return a / b;
-    }
-
-    /**
-     * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-     * reverting with custom message when dividing by zero.
-     *
-     * CAUTION: This function is deprecated because it requires allocating memory for the error
-     * message unnecessarily. For custom revert reasons use {tryMod}.
-     *
-     * Counterpart to Solidity's `%` operator. This function uses a `revert`
-     * opcode (which leaves remaining gas untouched) while Solidity uses an
-     * invalid opcode to revert (consuming all remaining gas).
-     *
-     * Requirements:
-     *
-     * - The divisor cannot be zero.
-     */
-    function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b > 0, errorMessage);
-        return a % b;
+    function sha256Raw(uint ptr, uint length) internal view returns (bytes32 res) {
+        assembly {
+            // 2 is the address of SHA256 precompiled contract.
+            // First 64 bytes of memory can be used as scratch space.
+            let ret := staticcall(gas(), 2, ptr, length, 0, 32)
+            // If the call to SHA256 precompile ran out of gas, burn any gas that remains.
+            // prettier-ignore
+            for { } iszero(ret) { } { }
+            res := mload(0)
+        }
     }
 }
 
@@ -220,183 +104,98 @@ pragma solidity ^0.6;
 
 
 library Borsh {
-    using SafeMath for uint256;
+    using Borsh for Data;
 
     struct Data {
-        uint256 offset;
-        bytes raw;
+        uint ptr;
+        uint end;
     }
 
-    function from(bytes memory data) internal pure returns (Data memory) {
-        return Data({offset: 0, raw: data});
-    }
-
-    modifier shift(Data memory data, uint256 size) {
-        require(data.raw.length >= data.offset + size, "Borsh: Out of range");
-        _;
-        data.offset += size;
-    }
-
-    function finished(Data memory data) internal pure returns (bool) {
-        return data.offset == data.raw.length;
-    }
-
-    function peekKeccak256(Data memory data, uint256 length) internal pure returns (bytes32 res) {
-        return bytesKeccak256(data.raw, data.offset, length);
-    }
-
-    function bytesKeccak256(
-        bytes memory ptr,
-        uint256 offset,
-        uint256 length
-    ) internal pure returns (bytes32 res) {
-        // solium-disable-next-line security/no-inline-assembly
+    function from(bytes memory data) internal pure returns (Data memory res) {
+        uint ptr;
         assembly {
-            res := keccak256(add(add(ptr, 32), offset), length)
+            ptr := data
         }
+        res.ptr = ptr + 32;
+        res.end = res.ptr + Utils.readMemory(ptr);
     }
 
-    function peekSha256(Data memory data, uint256 length) internal view returns (bytes32) {
-        return bytesSha256(data.raw, data.offset, length);
+    // This function assumes that length is reasonably small, so that data.ptr + length will not overflow. In the current code, length is always less than 2^32.
+    function requireSpace(Data memory data, uint length) internal pure {
+        require(data.ptr + length <= data.end, "Parse error: unexpected EOI");
     }
 
-    function bytesSha256(
-        bytes memory ptr,
-        uint256 offset,
-        uint256 length
-    ) internal view returns (bytes32) {
-        bytes32[1] memory result;
-        // solium-disable-next-line security/no-inline-assembly
-        assembly {
-            pop(staticcall(gas(), 0x02, add(add(ptr, 32), offset), length, result, 32))
-        }
-        return result[0];
+    function read(Data memory data, uint length) internal pure returns (bytes32 res) {
+        data.requireSpace(length);
+        res = bytes32(Utils.readMemory(data.ptr));
+        data.ptr += length;
+        return res;
     }
 
-    function decodeU8(Data memory data) internal pure shift(data, 1) returns (uint8 value) {
-        value = uint8(data.raw[data.offset]);
+    function done(Data memory data) internal pure {
+        require(data.ptr == data.end, "Parse error: EOI expected");
     }
 
-    function decodeI8(Data memory data) internal pure shift(data, 1) returns (int8 value) {
-        value = int8(data.raw[data.offset]);
+    // Same considerations as for requireSpace.
+    function peekKeccak256(Data memory data, uint length) internal pure returns (bytes32) {
+        data.requireSpace(length);
+        return Utils.keccak256Raw(data.ptr, length);
     }
 
-    function decodeU16(Data memory data) internal pure returns (uint16 value) {
-        value = uint16(decodeU8(data));
-        value |= (uint16(decodeU8(data)) << 8);
+    // Same considerations as for requireSpace.
+    function peekSha256(Data memory data, uint length) internal view returns (bytes32) {
+        data.requireSpace(length);
+        return Utils.sha256Raw(data.ptr, length);
     }
 
-    function decodeI16(Data memory data) internal pure returns (int16 value) {
-        value = int16(decodeI8(data));
-        value |= (int16(decodeI8(data)) << 8);
+    function decodeU8(Data memory data) internal pure returns (uint8) {
+        return uint8(bytes1(data.read(1)));
     }
 
-    function decodeU32(Data memory data) internal pure returns (uint32 value) {
-        value = uint32(decodeU16(data));
-        value |= (uint32(decodeU16(data)) << 16);
+    function decodeU16(Data memory data) internal pure returns (uint16) {
+        return Utils.swapBytes2(uint16(bytes2(data.read(2))));
     }
 
-    function decodeI32(Data memory data) internal pure returns (int32 value) {
-        value = int32(decodeI16(data));
-        value |= (int32(decodeI16(data)) << 16);
+    function decodeU32(Data memory data) internal pure returns (uint32) {
+        return Utils.swapBytes4(uint32(bytes4(data.read(4))));
     }
 
-    function decodeU64(Data memory data) internal pure returns (uint64 value) {
-        value = uint64(decodeU32(data));
-        value |= (uint64(decodeU32(data)) << 32);
+    function decodeU64(Data memory data) internal pure returns (uint64) {
+        return Utils.swapBytes8(uint64(bytes8(data.read(8))));
     }
 
-    function decodeI64(Data memory data) internal pure returns (int64 value) {
-        value = int64(decodeI32(data));
-        value |= (int64(decodeI32(data)) << 32);
+    function decodeU128(Data memory data) internal pure returns (uint128) {
+        return Utils.swapBytes16(uint128(bytes16(data.read(16))));
     }
 
-    function decodeU128(Data memory data) internal pure returns (uint128 value) {
-        value = uint128(decodeU64(data));
-        value |= (uint128(decodeU64(data)) << 64);
+    function decodeU256(Data memory data) internal pure returns (uint256) {
+        return Utils.swapBytes32(uint256(data.read(32)));
     }
 
-    function decodeI128(Data memory data) internal pure returns (int128 value) {
-        value = int128(decodeI64(data));
-        value |= (int128(decodeI64(data)) << 64);
+    function decodeBytes20(Data memory data) internal pure returns (bytes20) {
+        return bytes20(data.read(20));
     }
 
-    function decodeU256(Data memory data) internal pure returns (uint256 value) {
-        value = uint256(decodeU128(data));
-        value |= (uint256(decodeU128(data)) << 128);
+    function decodeBytes32(Data memory data) internal pure returns (bytes32) {
+        return data.read(32);
     }
 
-    function decodeI256(Data memory data) internal pure returns (int256 value) {
-        value = int256(decodeI128(data));
-        value |= (int256(decodeI128(data)) << 128);
+    function decodeBool(Data memory data) internal pure returns (bool) {
+        uint8 res = data.decodeU8();
+        require(res <= 1, "Parse error: invalid bool");
+        return res != 0;
     }
 
-    function decodeBool(Data memory data) internal pure returns (bool value) {
-        value = (decodeU8(data) != 0);
+    function skipBytes(Data memory data) internal pure {
+        uint length = data.decodeU32();
+        data.requireSpace(length);
+        data.ptr += length;
     }
 
-    function decodeBytes(Data memory data) internal pure returns (bytes memory value) {
-        value = new bytes(decodeU32(data));
-        for (uint i = 0; i < value.length; i++) {
-            value[i] = byte(decodeU8(data));
-        }
-    }
-
-    function decodeBytes32(Data memory data) internal pure shift(data, 32) returns (bytes32 value) {
-        bytes memory raw = data.raw;
-        uint256 offset = data.offset;
-        // solium-disable-next-line security/no-inline-assembly
-        assembly {
-            value := mload(add(add(raw, 32), offset))
-        }
-    }
-
-    function decodeBytes20(Data memory data) internal pure returns (bytes20 value) {
-        for (uint i = 0; i < 20; i++) {
-            value |= bytes20(byte(decodeU8(data)) & 0xFF) >> (i * 8);
-        }
-    }
-
-    // Public key
-
-    struct SECP256K1PublicKey {
-        uint256 x;
-        uint256 y;
-    }
-
-    function decodeSECP256K1PublicKey(Borsh.Data memory data) internal pure returns (SECP256K1PublicKey memory key) {
-        key.x = decodeU256(data);
-        key.y = decodeU256(data);
-    }
-
-    struct ED25519PublicKey {
-        bytes32 xy;
-    }
-
-    function decodeED25519PublicKey(Borsh.Data memory data) internal pure returns (ED25519PublicKey memory key) {
-        key.xy = decodeBytes32(data);
-    }
-
-    // Signature
-
-    struct SECP256K1Signature {
-        bytes32 r;
-        bytes32 s;
-        uint8 v;
-    }
-
-    function decodeSECP256K1Signature(Borsh.Data memory data) internal pure returns (SECP256K1Signature memory sig) {
-        sig.r = decodeBytes32(data);
-        sig.s = decodeBytes32(data);
-        sig.v = decodeU8(data);
-    }
-
-    struct ED25519Signature {
-        bytes32[2] rs;
-    }
-
-    function decodeED25519Signature(Borsh.Data memory data) internal pure returns (ED25519Signature memory sig) {
-        sig.rs[0] = decodeBytes32(data);
-        sig.rs[1] = decodeBytes32(data);
+    function decodeBytes(Data memory data) internal pure returns (bytes memory res) {
+        uint length = data.decodeU32();
+        data.requireSpace(length);
+        res = Utils.memoryToBytes(data.ptr, length);
+        data.ptr += length;
     }
 }
