@@ -1,7 +1,8 @@
 use serde::Deserialize;
-use std::env;
 use std::io::Read;
 use std::path::PathBuf;
+use contract_wrapper::eth_network::EthNetwork;
+use std::env;
 
 #[derive(Deserialize, Debug, Clone)]
 pub struct ConfigForTests {
@@ -13,7 +14,7 @@ pub struct ConfigForTests {
     pub path_to_light_client_updates: String,
     pub path_to_attested_state: String,
     pub path_to_finality_state: String,
-    pub network_name: String,
+    pub network_name: EthNetwork,
     pub first_slot: u64,
     pub slot_without_block: u64,
     pub wasm_filepath: String,
@@ -22,12 +23,6 @@ pub struct ConfigForTests {
     pub right_empty_slot: u64,
     pub finalized_slot_before_new_period: u64,
     pub slot_without_block_2: u64,
-    pub path_to_attested_state_for_period: String,
-    pub path_to_finality_state_for_period: String,
-    pub eth1_number: u64,
-    pub path_to_block: String,
-    pub path_to_header: String,
-    pub path_to_light_client_update: String,
 }
 
 impl ConfigForTests {
